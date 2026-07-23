@@ -1,0 +1,32 @@
+artifacts = ["/app/report.json"]
+
+[task]
+name = "dynamo/log-report"
+description = "Parse an Apache-style access log into a small JSON summary report."
+
+[metadata]
+category = "data_processing_and_etl"
+subcategory = "text_processing"
+task_objective = ["transform", "generate"]
+artifact_type = ["text_or_log_file", "generated_output_artifact"]
+expert_time_estimate_hours = 0.3
+model_tested = "GPT-5.4"
+agent_tested = "Terminus-2"
+difficulty_explanation = "The parsing itself is routine, but the agent must read the log from an absolute path, emit exactly three keys with correct types, and resolve the most-requested path with a stated tie-break rule rather than whichever entry a counter happens to return first."
+solution_explanation = "Read /app/access.log line by line, skipping blank lines. Count every remaining line as a request, collect the first whitespace-delimited field of each as the client IP, and extract the request path from the quoted request string. Rank paths by count descending with path ascending as the tie-break, take the first, and write total_requests, unique_ips, and top_path to /app/report.json."
+verification_explanation = "The verifier parses /app/report.json and asserts its actual values against the known-correct results for the fixed access.log baked into the image (6 requests, 3 unique IPs, top path /index.html), with one test per numbered success criterion in instruction.md. Expected values are hard-coded rather than recomputed at verify time so that editing the input log cannot make a wrong report pass. An absent, malformed, or stub report fails every test."
+
+[verifier]
+timeout_sec = 120.0
+
+[agent]
+timeout_sec = 120.0
+
+[environment]
+build_timeout_sec = 600.0
+cpus = 1
+memory_mb = 2048
+storage_mb = 10240
+gpus = 0
+allow_internet = true
+mcp_servers = []
